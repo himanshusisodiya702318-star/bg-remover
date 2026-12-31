@@ -1,8 +1,8 @@
 import { removeBackground } from '@imgly/background-removal';
 
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
-const MAX_FILE_BYTES = 12 * 1024 * 1024;
-const MAX_DIMENSION = 2048;
+const MAX_FILE_BYTES = 12 * 1024 * 1024; // 12 MB
+const MAX_DIMENSION = 2048;              // Prevents mobile OOM crashes
 
 export function checkBrowserSupport() {
   if (typeof WebAssembly !== 'object') {

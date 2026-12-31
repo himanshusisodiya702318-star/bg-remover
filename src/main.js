@@ -1,4 +1,5 @@
 import { processImage } from './bgEngine.js';
+import { initLabelCropper } from './labelCropper.js';
 
 /* ================ TOOL TABS (SEPARATE TOOLS + URL HASH) ================ */
 const tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
@@ -6,7 +7,8 @@ const tabPanels = document.querySelectorAll('.tab-panel');
 const TAB_META = {
   'bg-tab': { title: 'AI Background Remover', subtitle: 'Remove photo backgrounds, swap colors, blur BG & touch up edges in your browser.', hash: 'bg-remover' },
   'upscale-tab': { title: 'AI Image Upscaler', subtitle: 'Enlarge photos 2× or 4× and boost crispness — 100% private & on-device.', hash: 'upscaler' },
-  'eraser-tab': { title: 'Magic Eraser', subtitle: 'Paint over unwanted spots, dust, or wires to erase them locally on your device.', hash: 'magic-eraser' }
+  'eraser-tab': { title: 'Magic Eraser', subtitle: 'Paint over unwanted spots, dust, or wires to erase them locally on your device.', hash: 'magic-eraser' },
+  'label-tab': { title: 'Shipping Label Cropper', subtitle: 'Crop Meesho, Flipkart & Amazon PDF shipping labels in seconds — 100% private in your browser.', hash: 'label-cropper' }
 };
 const heroTitle = document.getElementById('heroTitle');
 const heroSubtitle = document.getElementById('heroSubtitle');
@@ -156,7 +158,8 @@ function renderComposite() {
     ctx.drawImage(customBgImgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
   }
 
-  ctx.drawImage(fgWorkCanvas, 0, 0);
+  const useShadow = document.getElementById('bgShadowCheck')?.checked;
+  if (useShadow) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10; ctx.drawImage(fgWorkCanvas, 0, 0); ctx.restore(); } else { ctx.drawImage(fgWorkCanvas, 0, 0); }
 
   // Sync transparent checkerboard behind compare stage
   bgCompositeCanvas.classList.toggle('checkerboard', bgMode === 'transparent');
@@ -325,14 +328,30 @@ bgDownloadBtn.addEventListener('click', async () => {
   const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
 
   const exportCanvas = document.createElement('canvas');
-  exportCanvas.width = bgCompositeCanvas.width;
-  exportCanvas.height = bgCompositeCanvas.height;
   const ectx = exportCanvas.getContext('2d');
-  if (mime === 'image/jpeg' && bgMode === 'transparent') {
-    ectx.fillStyle = '#ffffff';
-    ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+  if (bgExportPreset === 'ecom-white') {
+    exportCanvas.width = 1000; exportCanvas.height = 1000;
+    ectx.fillStyle = '#ffffff'; ectx.fillRect(0, 0, 1000, 1000);
+    const pad = 60;
+    const scale = Math.min((1000 - pad * 2) / fgWorkCanvas.width, (1000 - pad * 2) / fgWorkCanvas.height);
+    const dw = fgWorkCanvas.width * scale, dh = fgWorkCanvas.height * scale;
+    ectx.drawImage(fgWorkCanvas, (1000 - dw) / 2, (1000 - dh) / 2, dw, dh);
+  } else if (bgExportPreset === 'passport-blue' || bgExportPreset === 'passport-white') {
+    exportCanvas.width = 413; exportCanvas.height = 531; // 35x45mm @ 300 DPI
+    ectx.fillStyle = bgExportPreset === 'passport-blue' ? '#2563eb' : '#ffffff';
+    ectx.fillRect(0, 0, 413, 531);
+    const scale = Math.max(413 / fgWorkCanvas.width, 531 / fgWorkCanvas.height);
+    const dw = fgWorkCanvas.width * scale, dh = fgWorkCanvas.height * scale;
+    ectx.drawImage(fgWorkCanvas, (413 - dw) / 2, (531 - dh) / 2, dw, dh);
+  } else {
+    exportCanvas.width = bgCompositeCanvas.width;
+    exportCanvas.height = bgCompositeCanvas.height;
+    if (mime === 'image/jpeg' && bgMode === 'transparent') {
+      ectx.fillStyle = '#ffffff';
+      ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    }
+    ectx.drawImage(bgCompositeCanvas, 0, 0);
   }
-  ectx.drawImage(bgCompositeCanvas, 0, 0);
 
   const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, mime, 0.92));
   if (!blob) return;
@@ -690,3 +709,62 @@ erResetBtn.addEventListener('click', () => {
   erWorkspace.hidden = true;
   clearMsg(erError);
 });
+
+
+// 1-tap E-commerce & Passport export presets
+const bgPresetBtns = document.querySelectorAll('.bg-export-preset');
+let bgExportPreset = 'original';
+bgPresetBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    bgPresetBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    bgExportPreset = btn.dataset.exportPreset;
+    if (bgExportPreset === 'ecom-white') {
+      clearActiveBgButtons();
+      bgMode = 'color'; bgColor = '#ffffff';
+      renderComposite();
+    } else if (bgExportPreset === 'passport-blue') {
+      clearActiveBgButtons();
+      bgMode = 'color'; bgColor = '#2563eb';
+      renderComposite();
+    } else if (bgExportPreset === 'passport-white') {
+      clearActiveBgButtons();
+      bgMode = 'color'; bgColor = '#ffffff';
+      renderComposite();
+    }
+  });
+});
+
+
+// Product Drop Shadow toggle
+const bgShadowCheck = document.getElementById('bgShadowCheck');
+if (bgShadowCheck) {
+  bgShadowCheck.addEventListener('change', () => renderComposite());
+}
+
+// Copy Image to Clipboard button
+const bgCopyBtn = document.getElementById('bgCopyBtn');
+if (bgCopyBtn) {
+  bgCopyBtn.addEventListener('click', async () => {
+    if (!fgWorkCanvas.width) return;
+    try {
+      renderComposite();
+      const blob = await new Promise((resolve) => bgCompositeCanvas.toBlob(resolve, 'image/png'));
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+        bgCopyBtn.textContent = 'Use Download';
+        setTimeout(() => { bgCopyBtn.textContent = 'Copy Image'; }, 1800);
+        return;
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      bgCopyBtn.textContent = 'Copied!';
+      setTimeout(() => { bgCopyBtn.textContent = 'Copy Image'; }, 1800);
+    } catch {
+      bgCopyBtn.textContent = 'Use Download';
+      setTimeout(() => { bgCopyBtn.textContent = 'Copy Image'; }, 1800);
+    }
+  });
+}
+
+initLabelCropper();
+
+
