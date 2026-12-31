@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free AI Photo Studio — Background Remover, Upscaler &amp; Magic Eraser</title>
-  <meta name="description" content="Free on-device AI photo tools: remove backgrounds, upscale images 2x/4x, and erase unwanted spots. 100% private in your browser." />
+  <title>Free AI Photo Studio &amp; Meesho/Flipkart/Amazon Label Cropper</title>
+  <meta name="description" content="Free browser-based tools for creators &amp; e-commerce sellers: AI Background Remover, Image Upscaler, Magic Eraser, and Meesho/Flipkart/Amazon Shipping Label PDF Cropper. 100% private." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -18,8 +20,9 @@
       <p class="badge">Free &bull; Private &bull; No Login &bull; No Watermark</p>
     </header>
 
-    <nav class="tool-tabs" aria-label="AI Tools">
+    <nav class="tool-tabs" aria-label="AI &amp; Seller Tools">
       <button type="button" class="tab-btn active" data-tab="bg-tab">BG Remover</button>
+      <button type="button" class="tab-btn" data-tab="label-tab">Label Cropper</button>
       <button type="button" class="tab-btn" data-tab="upscale-tab">Upscaler</button>
       <button type="button" class="tab-btn" data-tab="eraser-tab">Magic Eraser</button>
     </nav>
@@ -84,7 +87,15 @@
             </label>
           </div>
           <div class="bg-row">
+            <span class="bg-label">Quick Size:</span>
+            <button type="button" class="pill bg-export-preset active" data-export-preset="original">Original</button>
+            <button type="button" class="pill bg-export-preset" data-export-preset="ecom-white">Meesho/Amazon 1000×1000</button>
+            <button type="button" class="pill bg-export-preset" data-export-preset="passport-blue">Passport Blue</button>
+            <button type="button" class="pill bg-export-preset" data-export-preset="passport-white">Passport White</button>
+          </div>
+          <div class="bg-row">
             <button type="button" id="blurBgBtn" class="pill">Blur Original BG</button>
+            <label class="pill file-pill" style="gap:0.35rem;cursor:pointer;"><input id="bgShadowCheck" type="checkbox" /> Product Shadow</label>
             <label class="pill file-pill">
               Upload BG Photo
               <input id="bgPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
@@ -102,6 +113,7 @@
             <option value="image/webp">WebP (Web ready)</option>
           </select>
           <button id="bgDownloadBtn" class="btn primary" disabled>Download</button>
+          <button type="button" id="bgCopyBtn" class="btn secondary">Copy Image</button>
           <button id="bgResetBtn" class="btn secondary">New Photo</button>
         </div>
       </div>
@@ -109,13 +121,100 @@
       <div class="suggest-box">
         <span class="suggest-label">Need more? Try next:</span>
         <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="label-tab">
+            <strong>Shipping Label Cropper</strong>
+            <span>Crop Meesho, Flipkart &amp; Amazon PDFs</span>
+          </button>
           <button type="button" class="suggest-card" data-goto-tab="upscale-tab">
             <strong>Image Upscaler (2× / 4×)</strong>
-            <span>Photo ko HD &amp; sharp banayein</span>
+            <span>Make product photos sharper &amp; HD</span>
           </button>
-          <button type="button" class="suggest-card" data-goto-tab="eraser-tab">
-            <strong>Magic Eraser</strong>
-            <span>Unwanted spot ya wire hatayein</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="label-tab" class="tab-panel" hidden>
+      <div id="lcDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload shipping label PDF">
+        <input id="lcFileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+        <p><strong>Drop your PDF labels here</strong> or tap to select</p>
+        <small>Select 1 or multiple PDFs to merge &amp; crop &bull; Max 25 MB each &bull; 100% on-device</small>
+      </div>
+      <div id="lcError" class="error-box" role="alert" hidden></div>
+
+      <div id="lcWorkspace" class="workspace" hidden>
+        <div class="controls-card">
+          <p id="lcFileInfo" class="dim-info"></p>
+          <div class="bg-row" style="margin-top:0.65rem;">
+            <span class="bg-label">Platform:</span>
+            <button type="button" class="pill lc-preset active" data-preset="meesho">Meesho</button>
+            <button type="button" class="pill lc-preset" data-preset="flipkart">Flipkart</button>
+            <button type="button" class="pill lc-preset" data-preset="amazon">Amazon</button>
+            <button type="button" class="pill lc-preset" data-preset="custom">Custom</button>
+          </div>
+
+          <div id="lcCustomBox" class="controls-card" hidden style="margin-top:0.65rem;">
+            <div class="bg-row">
+              <label class="brush-size-label">Top % <input id="lcTop" type="range" min="0" max="60" value="0" /></label>
+              <label class="brush-size-label">Bottom % <input id="lcBottom" type="range" min="0" max="75" value="54" /></label>
+            </div>
+            <div class="bg-row">
+              <label class="brush-size-label">Left % <input id="lcLeft" type="range" min="0" max="40" value="0" /></label>
+              <label class="brush-size-label">Right % <input id="lcRight" type="range" min="0" max="40" value="0" /></label>
+            </div>
+          </div>
+          <p id="lcCropText" class="hint"></p>
+
+          <div class="bg-row" style="margin-top:0.65rem;">
+            <span class="bg-label">Rotate:</span>
+            <select id="lcRotate" class="format-select" aria-label="Rotate label">
+              <option value="0">0° (Normal)</option>
+              <option value="90">90° (Sideways)</option>
+              <option value="180">180° (Upside down)</option>
+              <option value="270">270° (Left)</option>
+            </select>
+            <label class="brush-size-label">Skip first
+              <input id="lcSkipFirst" type="number" min="0" max="50" value="0" style="width:56px;padding:0.3rem;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);" />
+              pg
+            </label>
+          </div>
+          <div class="bg-row" style="margin-top:0.5rem;">
+            <label class="brush-size-label" style="cursor:pointer;">
+              <input id="lcCutLines" type="checkbox" checked /> Dashed cut lines (A4)
+            </label>
+            <label class="brush-size-label" style="cursor:pointer;">
+              <input id="lcReverse" type="checkbox" /> Reverse order
+            </label>
+            <label class="brush-size-label" style="cursor:pointer;">
+              <input id="lcStampNum" type="checkbox" /> Print # (1/N)
+            </label>
+          </div>
+          <div class="bg-row" style="margin-top:0.65rem;">
+            <span class="bg-label">Print Layout:</span>
+            <select id="lcLayout" class="format-select" aria-label="Print layout">
+              <option value="thermal-4x6">Exact 4×6 in Thermal (288×432 pt)</option>
+              <option value="thermal">Auto-fit Cropped Size (1 / page)</option>
+              <option value="a4-4up">A4 Sheet (4 labels / page — save paper)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="lcCropBtn" class="btn primary">Crop &amp; Download PDF</button>
+          <button id="lcResetBtn" class="btn secondary">New PDF</button>
+        </div>
+        <p id="lcStatus" class="hint"></p>
+      </div>
+
+      <div class="suggest-box">
+        <span class="suggest-label">Listing a new product? Try next:</span>
+        <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="bg-tab">
+            <strong>Background Remover</strong>
+            <span>Clean white background for Meesho/Amazon</span>
+          </button>
+          <button type="button" class="suggest-card" data-goto-tab="upscale-tab">
+            <strong>Image Upscaler (2× / 4×)</strong>
+            <span>Make product photos sharper &amp; HD</span>
           </button>
         </div>
       </div>
@@ -151,13 +250,13 @@
       <div class="suggest-box">
         <span class="suggest-label">Need more? Try next:</span>
         <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="label-tab">
+            <strong>Shipping Label Cropper</strong>
+            <span>Crop Meesho, Flipkart &amp; Amazon PDFs</span>
+          </button>
           <button type="button" class="suggest-card" data-goto-tab="bg-tab">
             <strong>Background Remover</strong>
-            <span>1 click me background hatayein</span>
-          </button>
-          <button type="button" class="suggest-card" data-goto-tab="eraser-tab">
-            <strong>Magic Eraser</strong>
-            <span>Unwanted spot ya wire hatayein</span>
+            <span>Remove photo background in 1 click</span>
           </button>
         </div>
       </div>
@@ -191,13 +290,13 @@
       <div class="suggest-box">
         <span class="suggest-label">Need more? Try next:</span>
         <div class="suggest-grid">
-          <button type="button" class="suggest-card" data-goto-tab="bg-tab">
-            <strong>Background Remover</strong>
-            <span>1 click me background hatayein</span>
+          <button type="button" class="suggest-card" data-goto-tab="label-tab">
+            <strong>Shipping Label Cropper</strong>
+            <span>Crop Meesho, Flipkart &amp; Amazon PDFs</span>
           </button>
           <button type="button" class="suggest-card" data-goto-tab="upscale-tab">
             <strong>Image Upscaler (2× / 4×)</strong>
-            <span>Photo ko HD &amp; sharp banayein</span>
+            <span>Make product photos sharper &amp; HD</span>
           </button>
         </div>
       </div>
@@ -208,7 +307,7 @@
     </section>
 
     <footer>
-      <p>Processed locally in your browser &middot; <a href="/privacy.html">Privacy Policy</a></p>
+      <p>Processed locally in your browser &middot; <a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy Policy</a> &middot; <a href="/terms.html">Terms</a></p>
     </footer>
   </main>
 

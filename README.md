@@ -1,32 +1,11 @@
-# Zero-Cost AI Background Remover (Phase 1 MVP)
+# AI Photo & Seller Studio Pro (Zero-Cost)
 
-A privacy-first, browser-side AI background remover powered by WebAssembly/WebGPU (`@imgly/background-removal@1.7.0`). Photos stay on the user's device—zero server compute costs.
+Complete browser-side suite for creators and Indian e-commerce sellers (zero server compute cost, 100% private):
+- **BG Remover (`#bg-remover`):** Before/After slider, Erase/Restore brush, Solid/Custom/Blur/Photo BG, **1-Tap Meesho/Amazon 1000×1000 White** & **Passport 35×45mm Blue/White** presets, PNG/JPG/WebP export.
+- **Shipping Label Cropper (`#label-cropper`):** Meesho, Flipkart, Amazon, Custom crop sliders, **4×6 Thermal** & **A4 4-up (with dashed cut guides)**, multi-page batch PDFs (`pdf-lib@1.17.1`).
+- **Image Upscaler (`#upscaler`):** 2× / 4× HD scaling + sharpen slider.
+- **Magic Eraser (`#magic-eraser`):** Touch brush object eraser + Undo.
+- **AdSense-ready pages:** `about.html`, `contact.html`, `privacy.html`, `terms.html`, `robots.txt`, `sitemap.xml`.
 
-## 1. Local Setup & Verification
-
-```bash
-node -v        # Requires Node.js >= 20 LTS
-npm -v
-git --version
-
-npm install    # Installs pinned deps and creates package-lock.json
-npm audit --omit=dev
-npm run dev    # Opens http://localhost:5173
-```
-
-## 2. Production Build & Free Deployment
-
-```bash
-npm run build
-npm run preview
-```
-
-Deploy the `dist/` folder to **Cloudflare Pages** (recommended for free bandwidth and `public/_headers` COOP/COEP support):
-1. Push this repo to GitHub.
-2. Connect the repo in Cloudflare Pages.
-3. Build command: `npm run build`
-4. Output directory: `dist`
-
-## 3. Compliance & Licensing
-- **AGPL-3.0:** `@imgly/background-removal` is AGPL-3.0 licensed. Disclose your source code if deployed publicly as a modified web service, or obtain a commercial license / switch to `@huggingface/transformers` with a permissively licensed model.
-- **Indian Tax / Invoicing:** If monetized via ads, affiliates, or paid tiers in India, track turnover for GST thresholds and issue GST-compliant invoices where applicable.
+## Deploy to Cloudflare
+Upload all files into your GitHub repository (keeping exact folder structure & lowercase filenames). Cloudflare automatically runs `npm run build` and deploys `dist/`.
