@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free AI Background Remover — On-Device &amp; Private</title>
+  <title>Free AI Background Remover Online — Instant, Private &amp; No Login</title>
+  <meta name="description" content="Remove image backgrounds in seconds for free with AI. Change backgrounds to white, blue, red, or any custom color. 100% browser-based — your photos never leave your device." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -12,15 +13,15 @@
     <header>
       <h1>AI Background Remover</h1>
       <p class="subtitle">
-        100% browser-based. Your photos are processed on your device and never uploaded to a server.
+        100% free &amp; private. Remove photo backgrounds and switch colors right inside your browser — no login required.
       </p>
       <p class="badge">Beta AI model: fine hair and transparent glass edges may vary.</p>
     </header>
 
     <section id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an image">
       <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-      <p><strong>Drop an image here</strong> or click to browse</p>
-      <small>PNG, JPG, or WebP &bull; Max 12 MB &bull; Auto-resized above 2048 px to prevent memory crashes</small>
+      <p><strong>Drop an image here</strong> or tap to select a photo</p>
+      <small>PNG, JPG, or WebP &bull; Max 12 MB &bull; Processed on your device</small>
     </section>
 
     <div id="status" class="status" hidden>
@@ -37,17 +38,66 @@
           <img id="originalPreview" alt="Original uploaded image" />
         </figure>
         <figure>
-          <figcaption>Background Removed</figcaption>
-          <div class="checkerboard">
+          <figcaption>Result</figcaption>
+          <div id="resultBgBox" class="checkerboard result-box">
             <img id="resultPreview" alt="Image with background removed" />
           </div>
         </figure>
       </div>
 
+      <div id="bgControls" class="bg-controls" hidden>
+        <span class="bg-label">Background:</span>
+        <button type="button" class="swatch swatch-trans active" data-bg="transparent" title="Transparent"></button>
+        <button type="button" class="swatch swatch-white" data-bg="#ffffff" title="White (Product / Passport)"></button>
+        <button type="button" class="swatch swatch-black" data-bg="#000000" title="Black"></button>
+        <button type="button" class="swatch swatch-red" data-bg="#dc2626" title="Red"></button>
+        <button type="button" class="swatch swatch-blue" data-bg="#2563eb" title="Blue (Passport)"></button>
+        <label class="swatch-custom" title="Custom color">
+          <span>Custom</span>
+          <input id="customBgPicker" type="color" value="#facc15" aria-label="Pick a custom background color" />
+        </label>
+      </div>
+
       <div class="actions">
-        <button id="downloadBtn" class="btn primary" disabled>Download Transparent PNG</button>
+        <button id="downloadBtn" class="btn primary" disabled>Download PNG</button>
         <button id="resetBtn" class="btn secondary">Remove Another</button>
       </div>
+    </section>
+
+    <section class="info-section">
+      <h2>How It Works</h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>1. Upload a Photo</h3>
+          <p>Select any JPG, PNG, or WebP image from your phone or computer.</p>
+        </div>
+        <div class="info-card">
+          <h3>2. On-Device AI</h3>
+          <p>Our AI removes the background directly in your browser without uploading your photo anywhere.</p>
+        </div>
+        <div class="info-card">
+          <h3>3. Pick Color &amp; Download</h3>
+          <p>Keep it transparent or apply white, blue, red, or any custom color and download a high-quality PNG.</p>
+        </div>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item">
+        <summary>Is this background remover really free?</summary>
+        <p>Yes. Because the AI runs directly on your device instead of expensive cloud servers, you can remove backgrounds for free without signup or watermarks.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Are my photos uploaded or stored anywhere?</summary>
+        <p>No. Your images stay strictly inside your browser tab and are never sent to our servers.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why is the first image slightly slower?</summary>
+        <p>On your first visit, your browser downloads and caches the AI model weights once. After that, removing backgrounds is much faster.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I make white background product photos for Meesho or Amazon?</summary>
+        <p>Yes! Upload your product photo, tap the White swatch button under the result, and download the clean PNG ready for e-commerce listings.</p>
+      </details>
     </section>
 
     <footer>
