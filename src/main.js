@@ -1,16 +1,45 @@
 import { processImage } from './bgEngine.js';
 
-/* ================ TOOL TABS ================ */
+/* ================ TOOL TABS (SEPARATE TOOLS + URL HASH) ================ */
 const tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
 const tabPanels = document.querySelectorAll('.tab-panel');
-tabBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    tabBtns.forEach((b) => b.classList.remove('active'));
-    tabPanels.forEach((p) => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
+const TAB_META = {
+  'bg-tab': { title: 'AI Background Remover', subtitle: 'Remove photo backgrounds, swap colors, blur BG & touch up edges in your browser.', hash: 'bg-remover' },
+  'upscale-tab': { title: 'AI Image Upscaler', subtitle: 'Enlarge photos 2× or 4× and boost crispness — 100% private & on-device.', hash: 'upscaler' },
+  'eraser-tab': { title: 'Magic Eraser', subtitle: 'Paint over unwanted spots, dust, or wires to erase them locally on your device.', hash: 'magic-eraser' }
+};
+const heroTitle = document.getElementById('heroTitle');
+const heroSubtitle = document.getElementById('heroSubtitle');
+
+function activateTab(tabId, pushHash = true) {
+  if (!TAB_META[tabId]) tabId = 'bg-tab';
+  tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+  tabPanels.forEach((p) => {
+    const active = p.id === tabId;
+    p.classList.toggle('active', active);
+    p.hidden = !active;
   });
+  heroTitle.textContent = TAB_META[tabId].title;
+  heroSubtitle.textContent = TAB_META[tabId].subtitle;
+  if (pushHash) history.replaceState(null, '', '#' + TAB_META[tabId].hash);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+tabBtns.forEach((btn) => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
+
+document.querySelectorAll('[data-goto-tab]').forEach((el) => {
+  el.addEventListener('click', () => activateTab(el.dataset.gotoTab));
+});
+
+function loadTabFromHash() {
+  const h = location.hash.replace('#', '').toLowerCase();
+  const match = Object.entries(TAB_META).find(([, m]) => m.hash === h);
+  activateTab(match ? match[0] : 'bg-tab', false);
+}
+window.addEventListener('hashchange', loadTabFromHash);
+loadTabFromHash();
 
 function wireDropzone(zone, input, onFile) {
   zone.addEventListener('click', () => input.click());
@@ -38,14 +67,8 @@ function loadImage(src) {
   });
 }
 
-function showMsg(el, text) {
-  el.textContent = text;
-  el.hidden = false;
-}
-function clearMsg(el) {
-  el.textContent = '';
-  el.hidden = true;
-}
+function showMsg(el, text) { el.textContent = text; el.hidden = false; }
+function clearMsg(el) { el.textContent = ''; el.hidden = true; }
 
 /* ================ TAB 1: PRO BACKGROUND REMOVER ================ */
 const bgDropzone = document.getElementById('bgDropzone');
@@ -152,7 +175,6 @@ viewCompareBtn.addEventListener('click', () => {
   brushBox.hidden = true;
   renderComposite();
 });
-
 viewBrushBtn.addEventListener('click', () => {
   viewBrushBtn.classList.add('active');
   viewCompareBtn.classList.remove('active');
@@ -160,19 +182,16 @@ viewBrushBtn.addEventListener('click', () => {
   brushBox.hidden = false;
   renderComposite();
 });
-
 brushEraseBtn.addEventListener('click', () => {
   brushMode = 'erase';
   brushEraseBtn.classList.add('active');
   brushRestoreBtn.classList.remove('active');
 });
-
 brushRestoreBtn.addEventListener('click', () => {
   brushMode = 'restore';
   brushRestoreBtn.classList.add('active');
   brushEraseBtn.classList.remove('active');
 });
-
 brushResetBtn.addEventListener('click', resetFgFromAI);
 
 function getCanvasPoint(canvas, e) {
@@ -207,7 +226,6 @@ function drawBrushStroke(pt) {
     fgWorkCtx.drawImage(origImgEl, 0, 0, fgWorkCanvas.width, fgWorkCanvas.height);
     fgWorkCtx.restore();
   }
-
   lastBgPt = pt;
   const bctx = bgBrushCanvas.getContext('2d');
   bctx.clearRect(0, 0, bgBrushCanvas.width, bgBrushCanvas.height);
@@ -244,23 +262,17 @@ swatches.forEach((btn) => {
   btn.addEventListener('click', () => {
     clearActiveBgButtons();
     btn.classList.add('active');
-    if (btn.dataset.bg === 'transparent') {
-      bgMode = 'transparent';
-    } else {
-      bgMode = 'color';
-      bgColor = btn.dataset.bg;
-    }
+    if (btn.dataset.bg === 'transparent') bgMode = 'transparent';
+    else { bgMode = 'color'; bgColor = btn.dataset.bg; }
     renderComposite();
   });
 });
-
 customBgPicker.addEventListener('input', (e) => {
   clearActiveBgButtons();
   bgMode = 'color';
   bgColor = e.target.value;
   renderComposite();
 });
-
 blurBgBtn.addEventListener('click', () => {
   clearActiveBgButtons();
   blurBgBtn.classList.add('active');
@@ -268,11 +280,9 @@ blurBgBtn.addEventListener('click', () => {
   bgMode = 'blur';
   renderComposite();
 });
-
 blurAmount.addEventListener('input', () => {
   if (bgMode === 'blur') renderComposite();
 });
-
 bgPhotoInput.addEventListener('change', async (e) => {
   const f = e.target.files?.[0];
   if (!f) return;
@@ -289,7 +299,6 @@ bgDownloadBtn.addEventListener('click', async () => {
   renderComposite();
   const mime = bgFormatSelect.value;
   const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
-
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = bgCompositeCanvas.width;
   exportCanvas.height = bgCompositeCanvas.height;
@@ -299,7 +308,6 @@ bgDownloadBtn.addEventListener('click', async () => {
     ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
   }
   ectx.drawImage(bgCompositeCanvas, 0, 0);
-
   const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, mime, 0.92));
   if (!blob) return;
   const url = URL.createObjectURL(blob);
@@ -353,7 +361,6 @@ async function handleBgFile(file) {
     bgBusy = false;
   }
 }
-
 wireDropzone(bgDropzone, bgFileInput, handleBgFile);
 bgResetBtn.addEventListener('click', () => {
   bgFileInput.value = '';
@@ -388,13 +395,10 @@ function renderUpscale() {
     targetW = Math.round(targetW * k);
     targetH = Math.round(targetH * k);
   }
-
-  let curW = upImg.naturalWidth;
-  let curH = upImg.naturalHeight;
+  let curW = upImg.naturalWidth, curH = upImg.naturalHeight;
   let src = document.createElement('canvas');
   src.width = curW; src.height = curH;
   src.getContext('2d').drawImage(upImg, 0, 0);
-
   while (curW * 2 < targetW) {
     const nxt = document.createElement('canvas');
     nxt.width = curW * 2; nxt.height = curH * 2;
@@ -405,9 +409,7 @@ function renderUpscale() {
     src = nxt;
     curW = nxt.width; curH = nxt.height;
   }
-
-  upCanvas.width = targetW;
-  upCanvas.height = targetH;
+  upCanvas.width = targetW; upCanvas.height = targetH;
   const ctx = upCanvas.getContext('2d');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
@@ -418,28 +420,20 @@ function renderUpscale() {
     const imgData = ctx.getImageData(0, 0, targetW, targetH);
     const d = imgData.data;
     const copy = new Uint8ClampedArray(d);
-    const w = targetW;
-    const strength = amt * 0.6;
+    const w = targetW, strength = amt * 0.6;
     for (let y = 1; y < targetH - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const i = (y * w + x) * 4;
         for (let c = 0; c < 3; c++) {
-          const lap =
-            4 * copy[i + c] -
-            copy[i - 4 + c] -
-            copy[i + 4 + c] -
-            copy[i - w * 4 + c] -
-            copy[i + w * 4 + c];
+          const lap = 4 * copy[i + c] - copy[i - 4 + c] - copy[i + 4 + c] - copy[i - w * 4 + c] - copy[i + w * 4 + c];
           d[i + c] = Math.max(0, Math.min(255, copy[i + c] + lap * strength));
         }
       }
     }
     ctx.putImageData(imgData, 0, 0);
   }
-
-  upDimText.textContent = `${upImg.naturalWidth}×${upImg.naturalHeight} px  →  ${targetW}×${targetH} px`;
+  upDimText.textContent = `${upImg.naturalWidth}×${upImg.naturalHeight} px → ${targetW}×${targetH} px`;
 }
-
 upScaleBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     upScaleBtns.forEach((b) => b.classList.remove('active'));
@@ -449,7 +443,6 @@ upScaleBtns.forEach((btn) => {
   });
 });
 upSharpen.addEventListener('input', renderUpscale);
-
 wireDropzone(upDropzone, upFileInput, async (file) => {
   clearMsg(upError);
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -462,152 +455,13 @@ wireDropzone(upDropzone, upFileInput, async (file) => {
   upWorkspace.hidden = false;
   renderUpscale();
 });
-
 upDownloadBtn.addEventListener('click', async () => {
   const blob = await new Promise((resolve) => upCanvas.toBlob(resolve, 'image/png'));
   if (!blob) return;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `${upBaseName}-${upScale}x.png`;
-  a.click();
+  a.href = url; a.download = `${upBaseName}-${upScale}x.png`; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-
 upResetBtn.addEventListener('click', () => {
-  upFileInput.value = '';
-  upWorkspace.hidden = true;
-  clearMsg(upError);
-});
-
-/* ================ TAB 3: MAGIC ERASER ================ */
-const erDropzone = document.getElementById('erDropzone');
-const erFileInput = document.getElementById('erFileInput');
-const erError = document.getElementById('erError');
-const erWorkspace = document.getElementById('erWorkspace');
-const erCanvas = document.getElementById('erCanvas');
-const erBrushSize = document.getElementById('erBrushSize');
-const erApplyBtn = document.getElementById('erApplyBtn');
-const erUndoBtn = document.getElementById('erUndoBtn');
-const erClearMaskBtn = document.getElementById('erClearMaskBtn');
-const erDownloadBtn = document.getElementById('erDownloadBtn');
-const erResetBtn = document.getElementById('erResetBtn');
-
-let erBaseName = 'photo';
-let erWorkCanvas = document.createElement('canvas');
-let erMaskCanvas = document.createElement('canvas');
-let erHistory = [];
-let erPainting = false;
-
-function renderEraserView() {
-  erCanvas.width = erWorkCanvas.width;
-  erCanvas.height = erWorkCanvas.height;
-  const ctx = erCanvas.getContext('2d');
-  ctx.drawImage(erWorkCanvas, 0, 0);
-  ctx.save();
-  ctx.globalAlpha = 0.45;
-  ctx.drawImage(erMaskCanvas, 0, 0);
-  ctx.restore();
-}
-
-function paintEraserMask(pt) {
-  const mctx = erMaskCanvas.getContext('2d');
-  const r = (Number(erBrushSize.value) / erCanvas.getBoundingClientRect().width) * erMaskCanvas.width;
-  mctx.fillStyle = '#ef4444';
-  mctx.beginPath();
-  mctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-  mctx.fill();
-  renderEraserView();
-}
-
-erCanvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  erPainting = true;
-  erCanvas.setPointerCapture(e.pointerId);
-  paintEraserMask(getCanvasPoint(erCanvas, e));
-});
-erCanvas.addEventListener('pointermove', (e) => {
-  if (!erPainting) return;
-  e.preventDefault();
-  paintEraserMask(getCanvasPoint(erCanvas, e));
-});
-['pointerup', 'pointercancel'].forEach((ev) => {
-  erCanvas.addEventListener(ev, () => { erPainting = false; });
-});
-
-erApplyBtn.addEventListener('click', () => {
-  const w = erWorkCanvas.width;
-  const h = erWorkCanvas.height;
-  const wctx = erWorkCanvas.getContext('2d');
-  const mctx = erMaskCanvas.getContext('2d');
-  const imgData = wctx.getImageData(0, 0, w, h);
-  const maskData = mctx.getImageData(0, 0, w, h).data;
-  const d = imgData.data;
-
-  erHistory.push(new ImageData(new Uint8ClampedArray(d), w, h));
-  if (erHistory.length > 6) erHistory.shift();
-
-  const masked = new Uint8Array(w * h);
-  let remaining = 0;
-  for (let i = 0; i < w * h; i++) {
-    if (maskData[i * 4 + 3] > 20) {
-      masked[i] = 1;
-      remaining++;
-    }
-  }
-  if (!remaining) return;
-
-  const nextMasked = new Uint8Array(masked);
-  const maxPasses = 90;
-  for (let pass = 0; pass < maxPasses && remaining > 0; pass++) {
-    const filled = [];
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const idx = y * w + x;
-        if (!masked[idx]) continue;
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const nx = x + dx, ny = y + dy;
-            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-            const nIdx = ny * w + nx;
-            if (!masked[nIdx]) {
-              const p = nIdx * 4;
-              r += d[p]; g += d[p + 1]; b += d[p + 2]; n++;
-            }
-          }
-        }
-        if (n > 0) filled.push([idx, r / n, g / n, b / n]);
-      }
-    }
-    if (!filled.length) break;
-    for (const [idx, r, g, b] of filled) {
-      const p = idx * 4;
-      d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
-      nextMasked[idx] = 0;
-      remaining--;
-    }
-    masked.set(nextMasked);
-  }
-
-  wctx.putImageData(imgData, 0, 0);
-  mctx.clearRect(0, 0, w, h);
-  renderEraserView();
-});
-
-erUndoBtn.addEventListener('click', () => {
-  if (!erHistory.length) return;
-  const prev = erHistory.pop();
-  erWorkCanvas.getContext('2d').putImageData(prev, 0, 0);
-  renderEraserView();
-});
-
-erClearMaskBtn.addEventListener('click', () => {
-  erMaskCanvas.getContext('2d').clearRect(0, 0, erMaskCanvas.width, erMaskCanvas.height);
-  renderEraserView();
-});
-
-wireDropzone(erDropzone, erFileInput, async (file) => {
-  clearMsg(erError);
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-    retur
+  upFileInput.
