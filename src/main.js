@@ -1,5 +1,4 @@
 import { processImage } from './bgEngine.js';
-
 /* ================ TOOL TABS (SEPARATE TOOLS + URL HASH) ================ */
 const tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
 const tabPanels = document.querySelectorAll('.tab-panel');
