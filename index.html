@@ -4,34 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free AI Photo Studio — Background Remover, Upscaler &amp; Magic Eraser</title>
-  <meta name="description" content="Free on-device AI photo tools: remove backgrounds with erase/restore brush and before-after slider, upscale images 2x/4x, and erase unwanted spots. 100% private in your browser." />
+  <meta name="description" content="Free on-device AI photo tools: remove backgrounds, upscale images 2x/4x, and erase unwanted spots. 100% private in your browser." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <main class="container">
     <header>
-      <h1>AI Photo Studio</h1>
-      <p class="subtitle">
-        Free, private &amp; on-device. Your photos stay inside your browser and are never uploaded to a server.
+      <h1 id="heroTitle">AI Background Remover</h1>
+      <p id="heroSubtitle" class="subtitle">
+        Remove photo backgrounds, swap colors, blur BG &amp; touch up edges in your browser.
       </p>
-      <p class="badge">Zero login &bull; No watermarks &bull; Works on phone &amp; desktop</p>
+      <p class="badge">Free &bull; Private &bull; No Login &bull; No Watermark</p>
     </header>
 
     <nav class="tool-tabs" aria-label="AI Tools">
       <button type="button" class="tab-btn active" data-tab="bg-tab">BG Remover</button>
       <button type="button" class="tab-btn" data-tab="upscale-tab">Upscaler</button>
       <button type="button" class="tab-btn" data-tab="eraser-tab">Magic Eraser</button>
-      <button type="button" class="tab-btn disabled" disabled title="Coming soon">Video BG <small>Soon</small></button>
-      <button type="button" class="tab-btn disabled" disabled title="Coming soon">Uncrop <small>Pro</small></button>
-      <button type="button" class="tab-btn disabled" disabled title="Coming soon">Gen Fill <small>Pro</small></button>
     </nav>
 
     <section id="bg-tab" class="tab-panel active">
       <div id="bgDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload photo for background removal">
         <input id="bgFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
         <p><strong>Drop a photo here</strong> or tap to select</p>
-        <small>PNG, JPG, WebP &bull; Max 12 MB &bull; Beta AI model (use brush below for hair/edge touch-ups)</small>
+        <small>PNG, JPG, WebP &bull; Max 12 MB &bull; Beta AI model</small>
       </div>
 
       <div id="bgStatus" class="status" hidden>
@@ -70,7 +67,7 @@
           <div class="brush-stage checkerboard">
             <canvas id="bgBrushCanvas"></canvas>
           </div>
-          <small class="hint">Drag one finger to erase extra parts or restore missing edges (like wheels, hair, or straps).</small>
+          <small class="hint">Drag one finger to erase extra parts or restore missing edges.</small>
         </div>
 
         <div class="controls-card">
@@ -108,13 +105,27 @@
           <button id="bgResetBtn" class="btn secondary">New Photo</button>
         </div>
       </div>
+
+      <div class="suggest-box">
+        <span class="suggest-label">Need more? Try next:</span>
+        <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="upscale-tab">
+            <strong>Image Upscaler (2× / 4×)</strong>
+            <span>Photo ko HD &amp; sharp banayein</span>
+          </button>
+          <button type="button" class="suggest-card" data-goto-tab="eraser-tab">
+            <strong>Magic Eraser</strong>
+            <span>Unwanted spot ya wire hatayein</span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <section id="upscale-tab" class="tab-panel">
+    <section id="upscale-tab" class="tab-panel" hidden>
       <div id="upDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload photo to upscale">
         <input id="upFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
         <p><strong>Drop a photo to upscale</strong> or tap to select</p>
-        <small>Enhance resolution &amp; crispness (2x or 4x) locally on your device</small>
+        <small>Enhance resolution &amp; crispness (2× or 4×) locally</small>
       </div>
       <div id="upError" class="error-box" role="alert" hidden></div>
 
@@ -130,23 +141,33 @@
           </div>
           <p id="upDimText" class="dim-info"></p>
         </div>
-
-        <div class="single-preview card">
-          <canvas id="upCanvas"></canvas>
-        </div>
-
+        <div class="single-preview card"><canvas id="upCanvas"></canvas></div>
         <div class="actions">
           <button id="upDownloadBtn" class="btn primary">Download Upscaled PNG</button>
           <button id="upResetBtn" class="btn secondary">New Photo</button>
         </div>
       </div>
+
+      <div class="suggest-box">
+        <span class="suggest-label">Need more? Try next:</span>
+        <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="bg-tab">
+            <strong>Background Remover</strong>
+            <span>1 click me background hatayein</span>
+          </button>
+          <button type="button" class="suggest-card" data-goto-tab="eraser-tab">
+            <strong>Magic Eraser</strong>
+            <span>Unwanted spot ya wire hatayein</span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <section id="eraser-tab" class="tab-panel">
+    <section id="eraser-tab" class="tab-panel" hidden>
       <div id="erDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload photo for magic eraser">
         <input id="erFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
         <p><strong>Drop a photo to erase spots</strong> or tap to select</p>
-        <small>Basic on-device object eraser — best for small spots, dust, blemishes, or wires</small>
+        <small>Best for small spots, dust, blemishes, or wires</small>
       </div>
       <div id="erError" class="error-box" role="alert" hidden></div>
 
@@ -159,38 +180,35 @@
           <button type="button" id="erUndoBtn" class="pill">Undo</button>
           <button type="button" id="erClearMaskBtn" class="pill">Clear Brush</button>
         </div>
-        <div class="brush-stage card">
-          <canvas id="erCanvas"></canvas>
-        </div>
+        <div class="brush-stage card"><canvas id="erCanvas"></canvas></div>
         <small class="hint">Paint red over the unwanted spot, then tap <strong>Erase Marked Area</strong>.</small>
-
         <div class="actions">
           <button id="erDownloadBtn" class="btn primary">Download PNG</button>
           <button id="erResetBtn" class="btn secondary">New Photo</button>
         </div>
       </div>
+
+      <div class="suggest-box">
+        <span class="suggest-label">Need more? Try next:</span>
+        <div class="suggest-grid">
+          <button type="button" class="suggest-card" data-goto-tab="bg-tab">
+            <strong>Background Remover</strong>
+            <span>1 click me background hatayein</span>
+          </button>
+          <button type="button" class="suggest-card" data-goto-tab="upscale-tab">
+            <strong>Image Upscaler (2× / 4×)</strong>
+            <span>Photo ko HD &amp; sharp banayein</span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <section class="info-section">
-      <h2>Frequently Asked Questions</h2>
-      <details class="faq-item">
-        <summary>Is this AI Photo Studio free with no watermark?</summary>
-        <p>Yes. Background Remover, Upscaler, and Magic Eraser run right inside your browser so they are free without login or watermarks.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How do I fix small edge mistakes (like hair or wheels)?</summary>
-        <p>After removing the background, tap <strong>Erase / Restore Brush</strong> and drag your finger over the area to restore missing parts or erase leftovers.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Are my photos uploaded to any server?</summary>
-        <p>No. Every edit happens locally on your device. Only upload images you own or have permission to edit.</p>
-      </details>
+    <section class="coming-bar">
+      <p>Coming Soon: <strong>Video BG Remover</strong> &middot; <strong>Uncrop</strong> &middot; <strong>Generative Fill</strong></p>
     </section>
 
     <footer>
-      <p>
-        Processed locally in your browser &middot; <a href="/privacy.html">Privacy Policy</a>
-      </p>
+      <p>Processed locally in your browser &middot; <a href="/privacy.html">Privacy Policy</a></p>
     </footer>
   </main>
 
