@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Background Remover — On-Device &amp; Private</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>AI Background Remover</h1>
+      <p class="subtitle">
+        100% browser-based. Your photos are processed on your device and never uploaded to a server.
+      </p>
+      <p class="badge">Beta AI model: fine hair and transparent glass edges may vary.</p>
+    </header>
+
+    <section id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+      <p><strong>Drop an image here</strong> or click to browse</p>
+      <small>PNG, JPG, or WebP &bull; Max 12 MB &bull; Auto-resized above 2048 px to prevent memory crashes</small>
+    </section>
+
+    <div id="status" class="status" hidden>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <span id="statusText">Initializing AI engine...</span>
+    </div>
+
+    <div id="errorBox" class="error-box" role="alert" hidden></div>
+
+    <section id="workspace" class="workspace" hidden>
+      <div class="preview-grid">
+        <figure>
+          <figcaption>Original</figcaption>
+          <img id="originalPreview" alt="Original uploaded image" />
+        </figure>
+        <figure>
+          <figcaption>Background Removed</figcaption>
+          <div class="checkerboard">
+            <img id="resultPreview" alt="Image with background removed" />
+          </div>
+        </figure>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" class="btn primary" disabled>Download Transparent PNG</button>
+        <button id="resetBtn" class="btn secondary">Remove Another</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Processed locally via WebAssembly/WebGPU. Only upload images you own or have permission to edit.
+        &middot; <a href="/privacy.html">Privacy Policy</a>
+      </p>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
