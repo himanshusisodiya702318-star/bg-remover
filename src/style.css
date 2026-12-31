@@ -127,8 +127,13 @@ figure img {
   border-radius: 8px;
 }
 
-.checkerboard {
+.result-box {
   border-radius: 8px;
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.checkerboard {
   background-image:
     linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
     linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
@@ -136,6 +141,64 @@ figure img {
     linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.bg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.bg-label { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-right: 0.25rem; }
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+.swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+.swatch-trans {
+  background-image:
+    linear-gradient(45deg, #94a3b8 25%, transparent 25%),
+    linear-gradient(-45deg, #94a3b8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #94a3b8 75%),
+    linear-gradient(-45deg, transparent 75%, #94a3b8 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+.swatch-white { background: #ffffff; }
+.swatch-black { background: #000000; }
+.swatch-red { background: #dc2626; }
+.swatch-blue { background: #2563eb; }
+
+.swatch-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.swatch-custom input[type="color"] {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
 }
 
 .actions {
@@ -155,6 +218,35 @@ figure img {
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn.secondary { background: var(--card); color: var(--text); }
+
+.info-section { margin-top: 2.75rem; }
+.info-section h2 { font-size: 1.35rem; margin: 1.75rem 0 0.85rem; }
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+}
+@media (max-width: 680px) {
+  .info-grid { grid-template-columns: 1fr; }
+}
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.info-card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.info-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.65rem;
+}
+.faq-item summary { font-weight: 600; cursor: pointer; }
+.faq-item p { margin: 0.5rem 0 0; font-size: 0.92rem; color: var(--muted); }
 
 footer {
   margin-top: 2.5rem;
